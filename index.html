@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Passaporto dei Cammini — Delta del Po</title>
+<style>
+  @font-face {
+    font-family: 'Fraunces';
+    src: local('Georgia');
+  }
+
+  :root {
+    --sabbia: #F7F0E3;
+    --sabbia-scura: #ECE1C9;
+    --palude: #0D3B36;
+    --palude-chiaro: #1A5048;
+    --terracotta: #C8654B;
+    --laguna: #5B8A89;
+    --oro: #D9A53C;
+    --inchiostro: #241F18;
+    --bianco-carta: #FFFCF5;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    background: var(--sabbia);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(91,138,137,0.07), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(200,101,75,0.06), transparent 40%);
+    color: var(--inchiostro);
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  .display {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .mono {
+    font-family: 'Courier New', Courier, monospace;
+  }
+
+  header.top {
+    padding: 28px 20px 22px;
+    text-align: center;
+    position: relative;
+  }
+
+  header.top::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--palude), transparent);
+    opacity: 0.3;
+  }
+
+  .eyebrow {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--laguna);
+    margin-bottom: 6px;
+  }
+
+  h1.title {
+    font-size: 28px;
+    margin: 0 0 4px;
+    color: var(--palude);
+    line-height: 1.15;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--inchiostro);
+    opacity: 0.65;
+    font-style: italic;
+  }
+
+  /* Progress band */
+  .progress-wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px 18px;
+  }
+
+  .progress-card {
+    background: var(--bianco-carta);
+    border-radius: 4px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(13,59,54,0.08), 0 8px 24px rgba(13,59,54,0.06);
+    border: 1px solid rgba(13,59,54,0.08);
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .progress-count {
+    font-size: 34px;
+    color: var(--palude);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .progress-count span {
+    font-size: 16px;
+    opacity: 0.5;
+    font-weight: 400;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--laguna);
+    text-align: right;
+  }
+
+  .bar-track {
+    height: 7px;
+    background: var(--sabbia-scura);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--laguna), var(--oro));
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+  .bar-ticks {
+    position: relative;
+    height: 14px;
+  }
+  .tick {
+    position: absolute;
+    top: 2px;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--inchiostro);
+    opacity: 0.45;
+    font-family: monospace;
+  }
+
+  .badges-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .badge-pill {
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--palude);
+    color: var(--palude);
+    opacity: 0.35;
+    transition: all 0.4s ease;
+    white-space: nowrap;
+  }
+  .badge-pill.unlocked {
+    opacity: 1;
+    background: var(--palude);
+    color: var(--bianco-carta);
+  }
+
+  /* Last stamp banner */
+  .toast-stamp {
+    max-width: 480px;
+    margin: 0 auto 16px;
+    padding: 0 20px;
+  }
+  .toast-inner {
+    background: var(--palude);
+    color: var(--bianco-carta);
+    border-radius: 4px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideIn 0.5s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .toast-inner .stamp-icon {
+    width: 34px; height: 34px;
+    border: 2px solid var(--oro);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .toast-text { font-family: Georgia, serif; font-size: 14px; line-height: 1.3; }
+  .toast-text b { color: var(--oro); }
+
+  /* Filter / search */
+  .controls {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 4px 20px 14px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .controls::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    font-family: 'Courier New', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    padding: 7px 13px;
+    border-radius: 20px;
+    border: 1px solid rgba(13,59,54,0.25);
+    background: transparent;
+    color: var(--palude);
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--palude);
+    color: var(--bianco-carta);
+    border-color: var(--palude);
+  }
+
+  /* List */
+  .list {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .zone-label {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--inchiostro);
+    opacity: 0.5;
+    margin: 22px 0 8px 4px;
+  }
+  .zone-label:first-child { margin-top: 4px; }
+
+  .stop-card {
+    background: var(--bianco-carta);
+    border-radius: 4px;
+    margin-bottom: 9px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 1px solid rgba(13,59,54,0.07);
+    transition: transform 0.2s ease;
+  }
+  .stop-card.done {
+    background: linear-gradient(135deg, var(--bianco-carta) 60%, #FBF3E3 100%);
+  }
+
+  .stamp-circle {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed rgba(13,59,54,0.3);
+    color: rgba(13,59,54,0.3);
+    font-size: 18px;
+    position: relative;
+  }
+  .stamp-circle.done {
+    border: 2px solid var(--terracotta);
+    color: var(--terracotta);
+    transform: rotate(-8deg);
+    background: rgba(200,101,75,0.06);
+  }
+  .stamp-circle.done::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--terracotta);
+    border-radius: 50%;
+    opacity: 0.4;
+  }
+
+  .stop-info { flex: 1; min-width: 0; }
+  .stop-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--inchiostro);
+    line-height: 1.25;
+  }
+  .stop-loc {
+    font-size: 12px;
+    color: var(--inchiostro);
+    opacity: 0.55;
+    margin-top: 2px;
+  }
+  .stop-tags {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-size: 9.5px;
+    font-family: 'Courier New', monospace;
+    padding: 2px 7px;
+    border-radius: 10px;
+    letter-spacing: 0.02em;
+  }
+  .tag.cammino { background: rgba(91,138,137,0.15); color: var(--laguna); }
+  .tag.stagionale { background: rgba(217,165,60,0.18); color: #8a6520; }
+  .tag.chiuso { background: rgba(200,101,75,0.15); color: var(--terracotta); }
+
+  .stop-date {
+    font-size: 10px;
+    font-family: 'Courier New', monospace;
+    color: var(--terracotta);
+    opacity: 0.8;
+    margin-top: 3px;
+  }
+
+  /* Footer nav simulating scan */
+  .scan-fab {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--terracotta);
+    color: var(--bianco-carta);
+    border: none;
+    border-radius: 30px;
+    padding: 13px 26px;
+    font-family: Georgia, serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    box-shadow: 0 6px 20px rgba(200,101,75,0.4);
+    cursor: pointer;
+    z-index: 50;
+  }
+
+  /* Modal for demo scanning */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(13,59,54,0.55);
+    display: none;
+    align-items: flex-end;
+    z-index: 100;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-sheet {
+    background: var(--sabbia);
+    width: 100%;
+    border-radius: 16px 16px 0 0;
+    padding: 22px 20px 30px;
+    max-height: 75vh;
+    overflow-y: auto;
+    animation: sheetUp 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: rgba(13,59,54,0.2);
+    border-radius: 4px;
+    margin: 0 auto 18px;
+  }
+  .modal-title {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    color: var(--palude);
+    margin-bottom: 4px;
+  }
+  .modal-sub {
+    font-size: 12.5px;
+    opacity: 0.6;
+    margin-bottom: 16px;
+  }
+  .demo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .demo-item {
+    background: var(--bianco-carta);
+    border-radius: 4px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(13,59,54,0.08);
+    cursor: pointer;
+  }
+  .demo-item span.go { color: var(--laguna); font-size: 11px; font-family: monospace; }
+  .modal-close {
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid rgba(13,59,54,0.3);
+    border-radius: 4px;
+    color: var(--palude);
+    font-family: Georgia, serif;
+    font-size: 14px;
+  }
+
+  /* Empty / reset */
+  .reset-link {
+    display: block;
+    text-align: center;
+    margin: 28px auto 0;
+    font-size: 11.5px;
+    color: var(--inchiostro);
+    opacity: 0.4;
+    font-family: 'Courier New', monospace;
+    text-decoration: underline;
+  }
+
+  .intro-note {
+    max-width: 480px;
+    margin: 0 auto 16px;
+    padding: 0 20px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--inchiostro);
+    opacity: 0.65;
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">Delta del Po — Cammini del Periplo</div>
+  <h1 class="title display">Il Passaporto<br>del Viandante</h1>
+  <div class="subtitle">un timbro per ogni Amico del Cammino</div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-card">
+    <div class="progress-top">
+      <div class="progress-count" id="countDisplay">0<span>/49 timbri</span></div>
+      <div class="progress-label">passo dopo<br>passo</div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+    <div class="bar-ticks">
+      <div class="tick" style="left:6.1%">3</div>
+      <div class="tick" style="left:20.4%">10</div>
+      <div class="tick" style="left:100%; transform:translateX(-100%)">49</div>
+    </div>
+    <div class="badges-row">
+      <div class="badge-pill" id="badge3">3 — ricordo del Cammino</div>
+      <div class="badge-pill" id="badge10">10 — Kit del Viaggiatore</div>
+    </div>
+  </div>
+</div>
+
+<div id="toastArea"></div>
+
+<div class="intro-note">
+  Raccogli almeno <b>10 timbri</b> per ritirare il Kit del Viaggiatore presso il GAL Delta 2000. Bastano <b>3 timbri</b> di uno stesso Cammino per richiedere i ricordi dell'Associazione.
+</div>
+
+<div class="controls" id="filterRow"></div>
+
+<div class="list" id="listArea"></div>
+
+<a class="reset-link" id="resetLink" href="#">azzera il passaporto (demo)</a>
+
+<button class="scan-fab" id="scanBtn">
+  <span style="font-size:17px;">▣</span> Simula scansione QR
+</button>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title display">Simula una scansione</div>
+    <div class="modal-sub">In produzione: ogni Amico del Cammino avrà un QR fisico che apre direttamente questo link con il timbro già pronto a sbloccarsi. Qui, per provare, scegli un punto:</div>
+    <div class="demo-list" id="demoList"></div>
+    <button class="modal-close" id="modalClose">Chiudi</button>
+  </div>
+</div>
+
+<script>// Dati Amici dei Cammini Delta Po — 42 punti tappa con possibilità di timbro
+// zona: usata per raggruppare la lista
+// tag: stagionale | chiuso | null
+// cammini: array tra "RG" (Via Romea Germanica), "VM" (Viae Misericordiae), "VP" (Via Popilia), "CD" (Cammino di Dante) — assegnazione indicativa per zona geografica, da raffinare con DELTA 2000
+
+const PUNTI_TAPPA = [
+  // ZONA ARGENTA
+  { id: "alfonsine-spighe", nome: "Le Spighe Non Solo Piadine", luogo: "Alfonsine (RA)", zona: "Argenta e dintorni", cammini: ["RG"], tag: "chiuso" },
+  { id: "alfonsine-algallo", nome: "Al Gallo Trattoria e Locanda", luogo: "Alfonsine (RA)", zona: "Argenta e dintorni", cammini: ["RG"] },
+  { id: "anita-ostello", nome: "Ostello Anita — Coop La Pieve", luogo: "Anita, Argenta (FE)", zona: "Argenta e dintorni", cammini: ["VM"] },
+  { id: "argenta-iat", nome: "IAT Ufficio Informazioni Argenta", luogo: "Argenta (FE)", zona: "Argenta e dintorni", cammini: ["VM","RG"] },
+  { id: "argenta-valcampotto", nome: "Agrilocanda Val Campotto", luogo: "Argenta (FE)", zona: "Argenta e dintorni", cammini: ["VM"] },
+  { id: "bando-ansevallive", nome: "Anse Vallive Bando — Atlantide", luogo: "Bando, Argenta (FE)", zona: "Argenta e dintorni", cammini: ["VM"] },
+  { id: "campotto-museo", nome: "Museo delle Valli di Argenta", luogo: "Campotto, Argenta (FE)", zona: "Argenta e dintorni", cammini: ["VM"], tag: "chiuso" },
+  { id: "campotto-ostello", nome: "Ostello Campotto — Coop La Pieve", luogo: "Campotto, Argenta (FE)", zona: "Argenta e dintorni", cammini: ["VM"] },
+  { id: "traghetto-ciliegio", nome: "B&B Ciliegio Felice", luogo: "Traghetto, Argenta (FE)", zona: "Argenta e dintorni", cammini: ["RG"] },
+  { id: "consandolo-mariotti", nome: "Società Agricola Mariotti", luogo: "Consandolo, Argenta (FE)", zona: "Argenta e dintorni", cammini: ["RG"] },
+  { id: "gambulaga-verginese", nome: "Delizia Estense del Verginese", luogo: "Gambulaga, Portomaggiore (FE)", zona: "Argenta e dintorni", cammini: ["RG","VM"] },
+
+  // ZONA COMACCHIO E LIDI
+  { id: "comacchio-bettolino", nome: "Ristorante il Bettolino di Foce", luogo: "Comacchio (FE)", zona: "Comacchio e Lidi", cammini: ["VP"] },
+  { id: "comacchio-ponticello", nome: "Al Ponticello", luogo: "Comacchio (FE)", zona: "Comacchio e Lidi", cammini: ["VP"] },
+  { id: "comacchio-iatr", nome: "IAT-R Informazioni Comacchio", luogo: "Comacchio (FE)", zona: "Comacchio e Lidi", cammini: ["VP"] },
+  { id: "comacchio-gresine", nome: "Trattoria Le Gresine", luogo: "Comacchio (FE)", zona: "Comacchio e Lidi", cammini: ["VP"] },
+  { id: "lidoestensi-marina", nome: "Marina Estensi Resort", luogo: "Lido degli Estensi, Comacchio (FE)", zona: "Comacchio e Lidi", cammini: ["VP"], tag: "stagionale" },
+  { id: "lidonazioni-spiaggiaromea", nome: "Club Village & Hotel Spiaggia Romea", luogo: "Lido delle Nazioni, Comacchio (FE)", zona: "Comacchio e Lidi", cammini: ["VP"], tag: "stagionale" },
+  { id: "lidopomposa-experience", nome: "Comacchio Experience", luogo: "Lido Pomposa, Comacchio (FE)", zona: "Comacchio e Lidi", cammini: ["VP"] },
+  { id: "portogaribaldi-anny1", nome: "B&B A casa di Anny", luogo: "Porto Garibaldi (FE)", zona: "Comacchio e Lidi", cammini: ["VP"] },
+  { id: "portogaribaldi-anny2", nome: "B&B Anny", luogo: "Porto Garibaldi (FE)", zona: "Comacchio e Lidi", cammini: ["VP"] },
+
+  // ZONA CODIGORO, MESOLA, GORO
+  { id: "codigoro-cannevie", nome: "L'Oasi di Canneviè", luogo: "Codigoro (FE)", zona: "Codigoro, Mesola e Goro", cammini: ["VP"] },
+  { id: "codigoro-brancaleoni", nome: "Nautica Brancaleoni — Porto Volano", luogo: "Codigoro (FE)", zona: "Codigoro, Mesola e Goro", cammini: ["VP"] },
+  { id: "pomposa-iat", nome: "IAT Informazioni Pomposa", luogo: "Pomposa, Codigoro (FE)", zona: "Codigoro, Mesola e Goro", cammini: ["VP"] },
+  { id: "mesola-castello", nome: "Castello Estense di Mesola", luogo: "Mesola (FE)", zona: "Codigoro, Mesola e Goro", cammini: ["VP"] },
+  { id: "italba-dunefossili", nome: "Riserva Naturale Dune Fossili di Massenzatica", luogo: "Italba, Mesola (FE)", zona: "Codigoro, Mesola e Goro", cammini: ["VP"] },
+  { id: "santagiustina-torreabate", nome: "Oasi Torre Abate", luogo: "Santa Giustina, Mesola (FE)", zona: "Codigoro, Mesola e Goro", cammini: ["VP"] },
+  { id: "goro-ferrari", nome: "Locanda Ristorante Ferrari", luogo: "Goro (FE)", zona: "Codigoro, Mesola e Goro", cammini: ["VP"] },
+  { id: "migliarino-catiraglio", nome: "B&B Ca' Tiraglio", luogo: "Migliarino (FE)", zona: "Codigoro, Mesola e Goro", cammini: ["VP","RG"] },
+
+  // ZONA CASALBORSETTI E COSTA NORD RAVENNATE
+  { id: "casalborsetti-reno", nome: "Camping Reno", luogo: "Casalborsetti (RA)", zona: "Costa nord ravennate", cammini: ["VP"] },
+  { id: "casalborsetti-pineta", nome: "Camping Pineta", luogo: "Casalborsetti (RA)", zona: "Costa nord ravennate", cammini: ["VP"] },
+  { id: "marinaromea-tavernetta", nome: "La Tavernetta di Marina Romea", luogo: "Marina Romea (RA)", zona: "Costa nord ravennate", cammini: ["VP"] },
+  { id: "mandriole-augusta", nome: "Tenuta Augusta — Agrisfera", luogo: "Mandriole (RA)", zona: "Costa nord ravennate", cammini: ["VP","CD"] },
+
+  // ZONA RAVENNA CITTÀ
+  { id: "ravenna-paolasuite", nome: "R&B A Casa di Paola Suite", luogo: "Ravenna", zona: "Ravenna città", cammini: ["CD"] },
+  { id: "ravenna-lamaison", nome: "B&B A la Maison", luogo: "Ravenna", zona: "Ravenna città", cammini: ["CD"] },
+  { id: "ravenna-incoming", nome: "Ravenna Incoming Convention & Visitors Bureau", luogo: "Ravenna", zona: "Ravenna città", cammini: ["CD"] },
+  { id: "ravenna-casagialla", nome: "B&B La Casa Gialla", luogo: "Ravenna", zona: "Ravenna città", cammini: ["CD"] },
+  { id: "santalberto-naturA", nome: "Museo NatuRA di S. Alberto", luogo: "Ravenna (San Alberto)", zona: "Ravenna città", cammini: ["VM","CD"] },
+  { id: "sanpietrovincoli-agliofata", nome: "B&B Agliofata", luogo: "San Pietro in Vincoli (RA)", zona: "Ravenna città", cammini: ["CD"] },
+
+  // ZONA CERVIA E MILANO MARITTIMA
+  { id: "cervia-undici", nome: "B&B Undici", luogo: "Cervia (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+  { id: "cervia-salina-cv", nome: "Centro Visita Salina di Cervia", luogo: "Cervia (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+  { id: "cervia-parconaturale", nome: "Parco Naturale di Cervia", luogo: "Cervia (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+  { id: "cervia-discover", nome: "Discover Cervia", luogo: "Cervia (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+  { id: "cervia-salina-parco", nome: "Parco della Salina di Cervia", luogo: "Cervia (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+  { id: "milanomarittima-esedra", nome: "Hotel Esedra", luogo: "Milano Marittima (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+  { id: "milanomarittima-luxor", nome: "Hotel Luxor", luogo: "Milano Marittima (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"], tag: "stagionale" },
+  { id: "milanomarittima-isabella", nome: "Garnì Isabella", luogo: "Milano Marittima (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"], tag: "stagionale" },
+  { id: "milanomarittima-farfalle", nome: "Casa delle Farfalle", luogo: "Milano Marittima (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+  { id: "milanomarittima-suisse", nome: "Hotel Suisse 3*", luogo: "Milano Marittima (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+  { id: "puntamarina-slowbike", nome: "Slow Bike Tourism", luogo: "Punta Marina (RA)", zona: "Cervia e Milano Marittima", cammini: ["VP"] },
+];
+
+const CAMMINI_INFO = {
+  RG: { nome: "Via Romea Germanica", colore: "#5B8A89" },
+  VM: { nome: "Viae Misericordiae", colore: "#C8654B" },
+  VP: { nome: "Via Popilia", colore: "#D9A53C" },
+  CD: { nome: "Cammino di Dante", colore: "#0D3B36" },
+};
+</script>
+<script>// ===== Passaporto del Viandante — logica app =====
+
+const STORAGE_KEY = "passaporto_deltapo_timbri_v1";
+const SOGLIA_RICORDO = 3;
+const SOGLIA_KIT = 10;
+
+function getTimbri() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveTimbri(obj) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+  } catch (e) {
+    console.error("Impossibile salvare il passaporto:", e);
+  }
+}
+
+function sbloccaTimbro(id) {
+  const timbri = getTimbri();
+  if (!timbri[id]) {
+    timbri[id] = new Date().toISOString();
+    saveTimbri(timbri);
+    return true; // nuovo timbro
+  }
+  return false; // già presente
+}
+
+// Legge il parametro ?stamp=ID dall'URL (questo è ciò che ogni QR fisico conterrà)
+function leggiParametroStamp() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("stamp");
+}
+
+let filtroAttivo = "tutte";
+
+function renderApp() {
+  const timbri = getTimbri();
+  const count = Object.keys(timbri).filter(id => PUNTI_TAPPA.some(p => p.id === id)).length;
+  const totale = PUNTI_TAPPA.length;
+
+  // Progress bar
+  document.getElementById("countDisplay").innerHTML = `${count}<span>/${totale} timbri</span>`;
+  const pct = Math.min(100, (count / totale) * 100);
+  document.getElementById("barFill").style.width = pct + "%";
+
+  // Badge soglie
+  const b3 = document.getElementById("badge3");
+  const b10 = document.getElementById("badge10");
+  b3.classList.toggle("unlocked", count >= SOGLIA_RICORDO);
+  b10.classList.toggle("unlocked", count >= SOGLIA_KIT);
+
+  // Filtri (zone)
+  renderFiltri();
+
+  // Lista
+  renderLista(timbri);
+}
+
+function renderFiltri() {
+  const zone = ["tutte", ...new Set(PUNTI_TAPPA.map(p => p.zona))];
+  const row = document.getElementById("filterRow");
+  row.innerHTML = "";
+  zone.forEach(z => {
+    const chip = document.createElement("button");
+    chip.className = "chip" + (filtroAttivo === z ? " active" : "");
+    chip.textContent = z === "tutte" ? "Tutte le zone" : z;
+    chip.onclick = () => {
+      filtroAttivo = z;
+      renderApp();
+    };
+    row.appendChild(chip);
+  });
+}
+
+function renderLista(timbri) {
+  const list = document.getElementById("listArea");
+  list.innerHTML = "";
+
+  const punti = filtroAttivo === "tutte"
+    ? PUNTI_TAPPA
+    : PUNTI_TAPPA.filter(p => p.zona === filtroAttivo);
+
+  // Raggruppa per zona mantenendo l'ordine
+  const zoneOrdine = [...new Set(punti.map(p => p.zona))];
+
+  zoneOrdine.forEach(zona => {
+    const label = document.createElement("div");
+    label.className = "zone-label";
+    label.textContent = zona;
+    list.appendChild(label);
+
+    punti.filter(p => p.zona === zona).forEach(p => {
+      const done = !!timbri[p.id];
+      const card = document.createElement("div");
+      card.className = "stop-card" + (done ? " done" : "");
+
+      const tagsHtml = [
+        ...p.cammini.map(c => `<span class="tag cammino">${CAMMINI_INFO[c].nome}</span>`),
+        p.tag === "stagionale" ? `<span class="tag stagionale">stagionale</span>` : "",
+        p.tag === "chiuso" ? `<span class="tag chiuso">chiuso temp.</span>` : "",
+      ].join("");
+
+      const dataHtml = done
+        ? `<div class="stop-date">timbrato il ${formatData(timbri[p.id])}</div>`
+        : "";
+
+      card.innerHTML = `
+        <div class="stamp-circle ${done ? "done" : ""}">${done ? "✓" : "○"}</div>
+        <div class="stop-info">
+          <div class="stop-name">${p.nome}</div>
+          <div class="stop-loc">${p.luogo}</div>
+          <div class="stop-tags">${tagsHtml}</div>
+          ${dataHtml}
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  });
+
+  if (punti.length === 0) {
+    list.innerHTML = `<div style="text-align:center; opacity:0.5; padding:40px 20px; font-size:13px;">Nessun punto in questa zona.</div>`;
+  }
+}
+
+function formatData(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function mostraToastTimbro(punto) {
+  const area = document.getElementById("toastArea");
+  const wrap = document.createElement("div");
+  wrap.className = "toast-stamp";
+  wrap.innerHTML = `
+    <div class="toast-inner">
+      <div class="stamp-icon">✓</div>
+      <div class="toast-text">Timbro raccolto a <b>${punto.nome}</b><br>${punto.luogo}</div>
+    </div>
+  `;
+  area.innerHTML = "";
+  area.appendChild(wrap);
+  setTimeout(() => { wrap.remove(); }, 5000);
+}
+
+// ===== Gestione apertura da QR code =====
+function gestisciAperturaDaQR() {
+  const stampId = leggiParametroStamp();
+  if (!stampId) return;
+
+  const punto = PUNTI_TAPPA.find(p => p.id === stampId);
+  if (!punto) {
+    console.warn("Codice tappa non riconosciuto:", stampId);
+    return;
+  }
+
+  const nuovo = sbloccaTimbro(stampId);
+  if (nuovo) {
+    mostraToastTimbro(punto);
+  }
+
+  // Pulisce l'URL per evitare ri-trigger su refresh, mantenendo lo storico browser pulito
+  const url = new URL(window.location.href);
+  url.searchParams.delete("stamp");
+  window.history.replaceState({}, "", url.toString());
+}
+
+// ===== Modal demo scansione =====
+function popolaModalDemo() {
+  const demoList = document.getElementById("demoList");
+  demoList.innerHTML = "";
+  PUNTI_TAPPA.forEach(p => {
+    const item = document.createElement("div");
+    item.className = "demo-item";
+    item.innerHTML = `<span>${p.nome}</span><span class="go">SIMULA →</span>`;
+    item.onclick = () => {
+      document.getElementById("modalOverlay").classList.remove("open");
+      const nuovo = sbloccaTimbro(p.id);
+      if (nuovo) mostraToastTimbro(p);
+      renderApp();
+    };
+    demoList.appendChild(item);
+  });
+}
+
+document.getElementById("scanBtn").addEventListener("click", () => {
+  popolaModalDemo();
+  document.getElementById("modalOverlay").classList.add("open");
+});
+document.getElementById("modalClose").addEventListener("click", () => {
+  document.getElementById("modalOverlay").classList.remove("open");
+});
+document.getElementById("modalOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "modalOverlay") e.target.classList.remove("open");
+});
+
+document.getElementById("resetLink").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (confirm("Azzerare tutti i timbri raccolti su questo dispositivo?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderApp();
+  }
+});
+
+// ===== Avvio =====
+gestisciAperturaDaQR();
+renderApp();
+</script>
+</body>
+</html>
