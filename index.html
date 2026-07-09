@@ -285,16 +285,7 @@
     color: var(--inchiostro);
     opacity: 0.65;
   }
-  .reset-link {
-    display: block; text-align: center;
-    margin: 28px auto 0;
-    font-size: 11.5px;
-    color: var(--inchiostro);
-    opacity: 0.4;
-    font-family: 'Courier New', monospace;
-    text-decoration: underline;
-    cursor: pointer;
-  }
+
 </style>
 </head>
 <body>
@@ -332,7 +323,7 @@
 
 <div class="controls" id="filterRow"></div>
 <div class="list" id="listArea"></div>
-<div class="reset-link" id="resetLink">azzera il passaporto (demo)</div>
+
 
 
 
@@ -515,12 +506,7 @@ function renderAll(eventoStamp) {
 }
 
 
-document.getElementById("resetLink").onclick = () => {
-  if (confirm("Azzerare tutti i timbri su questo dispositivo?")) {
-    localStorage.removeItem(STORAGE_KEY);
-    renderAll();
-  }
-};
+
 
 // ===================== AVVIO =====================
 // Prima leggo il parametro dall'URL e salvo il timbro,
