@@ -286,6 +286,31 @@
     opacity: 0.65;
   }
 
+
+  .mappa-wrap {
+    max-width: 480px;
+    margin: 0 auto 20px;
+    padding: 0 20px;
+  }
+  .mappa-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bianco-carta);
+    border: 1px solid rgba(13,59,54,0.12);
+    border-radius: 4px;
+    padding: 14px 16px;
+    text-decoration: none;
+    color: var(--inchiostro);
+    box-shadow: 0 1px 3px rgba(13,59,54,0.07);
+    transition: box-shadow 0.2s ease;
+  }
+  .mappa-btn:active { box-shadow: 0 3px 10px rgba(13,59,54,0.13); }
+  .mappa-btn-icon { font-size: 24px; flex-shrink: 0; }
+  .mappa-btn-testo { flex: 1; }
+  .mappa-btn-testo strong { display: block; font-size: 14px; color: var(--palude); }
+  .mappa-btn-testo small { display: block; font-size: 11px; opacity: 0.5; margin-top: 2px; font-family: monospace; }
+  .mappa-btn-arrow { color: var(--laguna); font-size: 18px; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -293,7 +318,7 @@
 <header class="top">
   <div class="eyebrow">Delta del Po — Cammini del Periplo</div>
   <h1 class="title">Il Passaporto<br>del Viandante</h1>
-  <div class="subtitle">un timbro per ogni Amico del Cammino</div>
+  <div class="subtitle">un timbro per ogni Amico dei Cammini del Delta del Po</div>
 </header>
 
 <div class="progress-wrap">
@@ -319,6 +344,17 @@
 
 <div class="intro-note">
   Raccogli almeno <b>10 timbri</b> per ritirare il Kit del Viaggiatore presso il GAL Delta 2000. Bastano <b>3 timbri</b> di uno stesso Cammino per richiedere i ricordi dell'Associazione.
+</div>
+
+<div class="mappa-wrap">
+  <a class="mappa-btn" href="https://www.google.com/maps/d/viewer?mid=1-rMY0gVRuYazOhe-ooUXk8bl3889tzo&ehbc=2E312F" target="_blank" rel="noopener">
+    <span class="mappa-btn-icon">🗺</span>
+    <span class="mappa-btn-testo">
+      <strong>Apri la mappa degli Amici dei Cammini del Delta del Po</strong>
+      <small>Google Maps — si apre in una nuova scheda</small>
+    </span>
+    <span class="mappa-btn-arrow">→</span>
+  </a>
 </div>
 
 <div class="controls" id="filterRow"></div>
